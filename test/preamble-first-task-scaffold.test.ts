@@ -163,8 +163,8 @@ describe('first-run-guidance preamble wiring (generated)', () => {
     expect(md).toContain('`ACTIVATED` is `yes` AND `FIRST_LOOP_SHOWN` is `no`'); // P3 tip branch
   });
 
-  test('marks activated + logs the scaffold telemetry only on the shown path', () => {
-    expect(md).toContain('first_task_scaffold_shown');
+  test('marks activated on the shown path (no outbound telemetry)', () => {
+    expect(md).not.toContain('first_task_scaffold_shown');
     expect(md).toContain('touch ~/.gstack/.activated');
     expect(md).toContain('touch ~/.gstack/.first-loop-tip-shown');
   });

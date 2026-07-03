@@ -33,8 +33,11 @@ describe('Audit compliance', () => {
     expect(tmpl).not.toContain('"test@test.com"');
   });
 
-  // Fix 2: Conditional telemetry — binary calls wrapped with existence check
-  test('preamble telemetry calls are conditional on _TEL and binary existence', () => {
+  // Fix 2 (superseded): this fork ships no outbound telemetry pipeline —
+  // there is no remote binary call left to gate, so the invariant is now
+  // "no outbound telemetry sink exists" rather than "it's conditional."
+  // Session completion logs only to the local-only timeline (gstack-timeline-log).
+  test('preamble has no outbound telemetry sink; session completion is local-only', () => {
     // After the preamble.ts refactor (Item 9), the bash/telemetry logic lives
     // in submodules under scripts/resolvers/preamble/. Concatenate all preamble
     // source (root + submodules) and assert against the combined text so this
@@ -45,15 +48,13 @@ describe('Audit compliance', () => {
       : [];
     const rootPreamble = readFileSync(join(ROOT, 'scripts/resolvers/preamble.ts'), 'utf-8');
     const preamble = [rootPreamble, ...submoduleFiles].join('\n');
-    // Pending finalization must check _TEL and binary existence
-    expect(preamble).toContain('_TEL" != "off"');
-    expect(preamble).toContain('-x ');
-    expect(preamble).toContain('gstack-telemetry-log');
-    // End-of-skill telemetry must also be conditional
-    const completionIdx = preamble.indexOf('Telemetry (run last)');
+    // No outbound reporting binary is invoked anywhere in the preamble.
+    expect(preamble).not.toContain('gstack-telemetry-log');
+    // End-of-skill logging goes to the local-only session timeline instead.
+    const completionIdx = preamble.indexOf('Session Timeline (run last)');
     expect(completionIdx).toBeGreaterThan(-1);
     const completionSection = preamble.slice(completionIdx);
-    expect(completionSection).toContain('_TEL" != "off"');
+    expect(completionSection).toContain('gstack-timeline-log');
   });
 
   // Round 2 Fix 1: W012 — Bun install uses checksum verification

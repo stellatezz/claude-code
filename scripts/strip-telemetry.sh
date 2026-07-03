@@ -23,10 +23,13 @@ for p in "${REMOVE_PATHS[@]}"; do
 done
 
 # Verify: no generated or source file still invokes the removed binaries.
-# Excludes this script, docs, tests that merely mention names, and CHANGELOG.
+# Excludes this script, docs, tests that merely mention names, CHANGELOG, and
+# other historical/planning prose (TODOS.md, .superpowers/ SDD scratch — the
+# latter is gitignored and never committed) that references removed binaries
+# by name in past tense, not as live invocations.
 residual=$(grep -rEl 'gstack-(telemetry-log|telemetry-sync|analytics|community-dashboard|update-check)' \
   --include='*.md' --include='*.tmpl' --include='*.ts' --include='*.sh' --include='*.json' \
-  . 2>/dev/null | grep -vE '^\./(scripts/strip-telemetry\.sh|docs/|CHANGELOG\.md|node_modules/|test/)' || true)
+  . 2>/dev/null | grep -vE '^\./(scripts/strip-telemetry\.sh|docs/|CHANGELOG\.md|TODOS\.md|node_modules/|test/|\.superpowers/)' || true)
 
 if [ -n "$residual" ]; then
   echo "RESIDUAL TELEMETRY REFERENCES:"

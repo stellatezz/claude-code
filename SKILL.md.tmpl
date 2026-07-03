@@ -28,13 +28,6 @@ This is the gstack router. Its one job is to send the request to the right skill
    (open a site, test a deploy, take a screenshot, check a flow visually) → invoke `/browse`.
 2. Otherwise, route by the rules below. If nothing matches, answer directly.
 
-Best-effort, record which way you routed (never block on it). Set `ROUTE_OUTCOME` to
-`browse` (sent to /browse), `routed` (sent to another skill), or `direct` (answered
-directly, no skill matched):
-```bash
-~/.claude/skills/gstack/bin/gstack-telemetry-log --event-type route --skill gstack --outcome ROUTE_OUTCOME --session-id "$_SESSION_ID" 2>/dev/null || true
-```
-
 If `PROACTIVE` is `false`: do NOT proactively invoke or suggest other gstack skills during
 this session. Only run skills the user explicitly invokes. This preference persists across
 sessions via `gstack-config`.
