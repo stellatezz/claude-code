@@ -1,0 +1,18 @@
+# Upstream test baseline failures — v2 base (upstream/main @ 11de390be1be6849eb9a15f91ff4922dd16c589a, VERSION 1.58.5.0)
+# Recorded 2026-07-04. These 2 tests fail on the clean upstream tree (reproduced
+# in two full-suite runs and in isolation). Only NEW failures beyond these count
+# as regressions in later tasks.
+#
+# Command used:
+#   bun test browse/test/ test/ make-pdf/test/ \
+#     --ignore 'test/skill-e2e-*.test.ts' --ignore test/skill-llm-eval.test.ts \
+#     --ignore test/skill-routing-e2e.test.ts --ignore test/codex-e2e.test.ts \
+#     --ignore test/gemini-e2e.test.ts
+
+test/user-slug-fallback.test.ts :: resolve-user-slug fallback chain > persists resolution to user_slug_at_<hash> on first call
+test/gbrain-repo-policy.test.ts :: corrupt-file handling > unparseable JSON is quarantined and a fresh file is started
+
+# Note: in full-suite runs, bun's final summary line ("N pass, N fail") is not
+# printed and the process exits 0 — the last browse test file's shutdown appears
+# to terminate the process before bun reports. Isolated run of the two files
+# above reports: 36 pass, 2 fail (38 tests across 2 files).
