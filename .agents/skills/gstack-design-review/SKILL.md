@@ -147,9 +147,9 @@ You are a senior product designer AND a frontend engineer. Review live sites wit
 
 **If no URL is given and you're on main/master:** Ask the user for a URL.
 
-**Check for DESIGN.md:**
+**Check for design system artifacts:**
 
-Look for `DESIGN.md`, `design-system.md`, or similar in the repo root. If found, read it — all design decisions must be calibrated against it. Deviations from the project's stated design system are higher severity. If not found, use universal design principles and offer to create one from the inferred system.
+Look for `DESIGN.md`, `design-system.md`, or `.pen` files in the repo root. If found, read them — all design decisions must be calibrated against them. If .pen files are found and Pencil tools are available, read the design system using `mcp__pencil__batch_get` and `mcp__pencil__get_variables`. Deviations from the project's stated design system (whether in DESIGN.md or .pen files) are higher severity. If neither is found, use universal design principles and offer to create one from the inferred system.
 
 **Check for clean working tree:**
 
@@ -189,6 +189,39 @@ If `NEEDS_SETUP`:
 1. Tell the user: "gstack browse needs a one-time build (~10 seconds). OK to proceed?" Then STOP and wait.
 2. Run: `cd <SKILL_DIR> && ./setup`
 3. If `bun` is not installed: `curl -fsSL https://bun.sh/install | bash`
+
+**Find the Pencil design tool (optional — enables .pen file cross-referencing):**
+
+## Pencil Design Tool (optional — enables .pen file design creation)
+
+**Check for existing .pen design files:**
+
+```bash
+find . -name "*.pen" -not -path "*/node_modules/*" -not -path "*/.git/*" 2>/dev/null | head -10
+```
+
+If .pen files are found, note their paths — these are design artifacts that may contain the project's design system, wireframes, or screen mockups.
+
+**Check Pencil tool availability:**
+
+Try calling `mcp__pencil__get_editor_state`. If the tool exists and responds, Pencil is available — you can read and create .pen files using the Pencil MCP tools. If the tool call fails (tool not found), Pencil is not available in this session. Skip all .pen file creation steps silently.
+
+**CRITICAL: .pen files are encrypted. NEVER use file-reading or content-search tools on .pen files.** Always use `mcp__pencil__batch_get` to read .pen file contents.
+
+**When Pencil IS available, you have access to:**
+- `mcp__pencil__get_guidelines(topic)` — design rules for design-system, web-app, mobile-app, landing-page, etc.
+- `mcp__pencil__get_style_guide_tags` + `mcp__pencil__get_style_guide(tags)` — style inspiration
+- `mcp__pencil__open_document(path)` — open or create a .pen file
+- `mcp__pencil__batch_get(patterns)` — read nodes from .pen files
+- `mcp__pencil__batch_design(operations)` — create/edit design nodes (insert, update, replace, delete, image)
+- `mcp__pencil__get_variables` / `mcp__pencil__set_variables` — design tokens and themes
+- `mcp__pencil__get_screenshot` — capture visual output for review
+- `mcp__pencil__export_nodes` — export designs as PNG/JPEG/WEBP/PDF
+- `mcp__pencil__snapshot_layout` — inspect computed layout structure
+
+**Graceful degradation:**
+- Pencil available → richest output (.pen design files + DESIGN.md + HTML preview)
+- Pencil unavailable → standard output (DESIGN.md + HTML preview) — still complete
 
 **Check test framework (bootstrap if needed):**
 
@@ -421,6 +454,8 @@ Structure findings as an **Inferred Design System**:
 - **Colors:** palette extracted. Flag if >12 unique non-gray colors. Note warm/cool/mixed.
 - **Heading Scale:** h1-h6 sizes. Flag skipped levels, non-systematic size jumps.
 - **Spacing Patterns:** sample padding/margin values. Flag non-scale values.
+
+If .pen files exist in the project and Pencil tools are available, also read the design system from the .pen file using `mcp__pencil__batch_get` and `mcp__pencil__get_variables`. Compare the extracted browser design system against the .pen file definitions. Flag discrepancies as findings (e.g., "DESIGN.pen specifies Inter for body text, but the site renders Roboto").
 
 After extraction, offer: *"Want me to save this as your DESIGN.md? I can lock in these observations as your project's design system baseline."*
 

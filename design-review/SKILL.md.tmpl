@@ -41,9 +41,9 @@ You are a senior product designer AND a frontend engineer. Review live sites wit
 
 **If no URL is given and you're on main/master:** Ask the user for a URL.
 
-**Check for DESIGN.md:**
+**Check for design system artifacts:**
 
-Look for `DESIGN.md`, `design-system.md`, or similar in the repo root. If found, read it — all design decisions must be calibrated against it. Deviations from the project's stated design system are higher severity. If not found, use universal design principles and offer to create one from the inferred system.
+Look for `DESIGN.md`, `design-system.md`, or `.pen` files in the repo root. If found, read them — all design decisions must be calibrated against them. If .pen files are found and Pencil tools are available, read the design system using `mcp__pencil__batch_get` and `mcp__pencil__get_variables`. Deviations from the project's stated design system (whether in DESIGN.md or .pen files) are higher severity. If neither is found, use universal design principles and offer to create one from the inferred system.
 
 **Check for clean working tree:**
 
@@ -66,6 +66,10 @@ After the user chooses, execute their choice (commit or stash), then continue wi
 **Find the browse binary:**
 
 {{BROWSE_SETUP}}
+
+**Find the Pencil design tool (optional — enables .pen file cross-referencing):**
+
+{{PENCIL_SETUP}}
 
 **Check test framework (bootstrap if needed):**
 

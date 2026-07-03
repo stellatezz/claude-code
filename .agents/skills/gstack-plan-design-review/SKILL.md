@@ -217,10 +217,22 @@ Then read:
 - CLAUDE.md — project conventions
 - DESIGN.md — if it exists, ALL design decisions calibrate against it
 - TODOS.md — any design-related TODOs this plan touches
+- .pen files — if found and Pencil tools available, read design specs with `mcp__pencil__batch_get`
+
+**Check for .pen design files:**
+
+```bash
+find . -name "*.pen" -not -path "*/node_modules/*" -not -path "*/.git/*" 2>/dev/null | head -5
+```
+
+If .pen files are found: these are Pencil design files containing the project's visual design system, wireframes, or mockups. If the `mcp__pencil__batch_get` tool is available, use it to read design context from these files — check colors, typography, spacing, and component patterns. Use `mcp__pencil__get_screenshot` to capture visual references. **NEVER use file-reading or content-search tools on .pen files — they use an encrypted format. Only use Pencil MCP tools.**
+
+If .pen files are found but Pencil tools are not available, note the .pen file paths as design references that could not be inspected.
 
 Map:
 * What is the UI scope of this plan? (pages, components, interactions)
 * Does a DESIGN.md exist? If not, flag as a gap.
+* Do .pen design files exist? If so, what design system do they define?
 * Are there existing design patterns in the codebase to align with?
 * What prior design reviews exist? (check reviews.jsonl)
 
@@ -241,9 +253,11 @@ Rate the plan's overall design completeness 0-10.
 
 Explain what a 10 looks like for THIS plan.
 
-### 0B. DESIGN.md Status
+### 0B. Design System Status
 - If DESIGN.md exists: "All design decisions will be calibrated against your stated design system."
-- If no DESIGN.md: "No design system found. Recommend running /design-consultation first. Proceeding with universal design principles."
+- If .pen files found AND Pencil tools available: "Design system found in [file.pen]. Will read and calibrate against it." Use `mcp__pencil__batch_get` and `mcp__pencil__get_variables` to extract design tokens.
+- If .pen files found but Pencil tools unavailable: "Found .pen design file(s) at [paths] but cannot read them (Pencil tools not available). Proceeding with DESIGN.md and universal principles."
+- If no DESIGN.md and no .pen files: "No design system found. Recommend running /design-consultation first. Proceeding with universal design principles."
 
 ### 0C. Existing Design Leverage
 What existing UI patterns, components, or design decisions in the codebase should this plan reuse? Don't reinvent what already works.
@@ -308,8 +322,8 @@ FIX TO 10: Rewrite vague UI descriptions with specific alternatives.
 **STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY.
 
 ### Pass 5: Design System Alignment
-Rate 0-10: Does the plan align with DESIGN.md?
-FIX TO 10: If DESIGN.md exists, annotate with specific tokens/components. If no DESIGN.md, flag the gap and recommend `/design-consultation`.
+Rate 0-10: Does the plan align with the design system (DESIGN.md and/or .pen files)?
+FIX TO 10: If DESIGN.md exists, annotate with specific tokens/components. If .pen files are readable (Pencil tools available), use `mcp__pencil__batch_get` and `mcp__pencil__get_variables` to extract design tokens — compare the plan's design decisions against what's defined in the .pen file. Flag mismatches (e.g., plan says "blue primary" but .pen defines green). If no DESIGN.md and no .pen files, flag the gap and recommend `/design-consultation`.
 Flag any new component — does it fit the existing vocabulary?
 **STOP.** AskUserQuestion once per issue. Do NOT batch. Recommend + WHY.
 

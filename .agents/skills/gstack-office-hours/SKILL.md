@@ -465,10 +465,23 @@ Show the screenshot to the user. Ask: "Does this feel right? Want to iterate on 
 If they want changes, regenerate the HTML with their feedback and re-render.
 If they approve or say "good enough," proceed.
 
-**Step 5: Include in design doc**
+**Step 5: Pencil alternative (if available)**
 
-Reference the wireframe screenshot in the design doc's "Recommended Approach" section.
-The screenshot file at `/tmp/gstack-sketch.png` can be referenced by downstream skills
+If Pencil tools are available (`mcp__pencil__get_editor_state` responds), offer the user
+a choice: "Want me to sketch this in Pencil (.pen) or as an HTML wireframe?"
+
+If the user chooses Pencil:
+1. Call `mcp__pencil__get_guidelines("web-app")` (or the appropriate topic) for layout rules
+2. Create the wireframe via `mcp__pencil__open_document` and `mcp__pencil__batch_design`
+3. Capture via `mcp__pencil__get_screenshot` and show to the user
+4. The .pen wireframe is more useful downstream — `/plan-design-review` and `/design-review` can read it
+
+If Pencil is not available or the user prefers HTML, use the HTML wireframe from Step 2.
+
+**Step 6: Include in design doc**
+
+Reference the wireframe (screenshot or .pen file path) in the design doc's "Recommended Approach" section.
+The screenshot file at `/tmp/gstack-sketch.png` or .pen file can be referenced by downstream skills
 (`/plan-design-review`, `/design-review`) to see what was originally envisioned.
 
 ---

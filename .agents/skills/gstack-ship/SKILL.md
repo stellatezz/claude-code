@@ -937,6 +937,10 @@ gh pr create --base <base> --title "<type>: <summary>" --body "$(cat <<'EOF'
 <If design review ran: "Design Review (lite): N findings — M auto-fixed, K skipped. AI Slop: clean/N issues.">
 <If no frontend files changed: "No frontend files changed — design review skipped.">
 
+## Design Artifacts
+<If the branch created or modified .pen files: list them here with brief description>
+<If no .pen files changed: omit this section>
+
 ## Eval Results
 <If evals ran: suite names, pass/fail counts, cost dashboard summary. If skipped: "No prompt-related files changed — evals skipped.">
 

@@ -148,14 +148,16 @@ You are a senior product designer with strong opinions about typography, color, 
 
 ## Phase 0: Pre-checks
 
-**Check for existing DESIGN.md:**
+**Check for existing design artifacts:**
 
 ```bash
 ls DESIGN.md design-system.md 2>/dev/null || echo "NO_DESIGN_FILE"
+find . -name "*.pen" -not -path "*/node_modules/*" -not -path "*/.git/*" 2>/dev/null | head -5
 ```
 
 - If a DESIGN.md exists: Read it. Ask the user: "You already have a design system. Want to **update** it, **start fresh**, or **cancel**?"
-- If no DESIGN.md: continue.
+- If .pen files exist and Pencil tools are available (`mcp__pencil__batch_get`), read them to understand the existing design system. Note the design tokens, colors, typography, and component patterns defined there.
+- If no DESIGN.md and no .pen files: continue.
 
 **Gather product context from the codebase:**
 
@@ -199,6 +201,41 @@ If `NEEDS_SETUP`:
 3. If `bun` is not installed: `curl -fsSL https://bun.sh/install | bash`
 
 If browse is not available, that's fine — visual research is optional. The skill works without it using WebSearch and your built-in design knowledge.
+
+**Find the Pencil design tool (optional — enables .pen file design creation):**
+
+## Pencil Design Tool (optional — enables .pen file design creation)
+
+**Check for existing .pen design files:**
+
+```bash
+find . -name "*.pen" -not -path "*/node_modules/*" -not -path "*/.git/*" 2>/dev/null | head -10
+```
+
+If .pen files are found, note their paths — these are design artifacts that may contain the project's design system, wireframes, or screen mockups.
+
+**Check Pencil tool availability:**
+
+Try calling `mcp__pencil__get_editor_state`. If the tool exists and responds, Pencil is available — you can read and create .pen files using the Pencil MCP tools. If the tool call fails (tool not found), Pencil is not available in this session. Skip all .pen file creation steps silently.
+
+**CRITICAL: .pen files are encrypted. NEVER use file-reading or content-search tools on .pen files.** Always use `mcp__pencil__batch_get` to read .pen file contents.
+
+**When Pencil IS available, you have access to:**
+- `mcp__pencil__get_guidelines(topic)` — design rules for design-system, web-app, mobile-app, landing-page, etc.
+- `mcp__pencil__get_style_guide_tags` + `mcp__pencil__get_style_guide(tags)` — style inspiration
+- `mcp__pencil__open_document(path)` — open or create a .pen file
+- `mcp__pencil__batch_get(patterns)` — read nodes from .pen files
+- `mcp__pencil__batch_design(operations)` — create/edit design nodes (insert, update, replace, delete, image)
+- `mcp__pencil__get_variables` / `mcp__pencil__set_variables` — design tokens and themes
+- `mcp__pencil__get_screenshot` — capture visual output for review
+- `mcp__pencil__export_nodes` — export designs as PNG/JPEG/WEBP/PDF
+- `mcp__pencil__snapshot_layout` — inspect computed layout structure
+
+**Graceful degradation:**
+- Pencil available → richest output (.pen design files + DESIGN.md + HTML preview)
+- Pencil unavailable → standard output (DESIGN.md + HTML preview) — still complete
+
+If Pencil is not available, that's fine — DESIGN.md and the HTML preview are the primary outputs.
 
 ---
 
@@ -404,7 +441,33 @@ The page should make the user think "oh nice, they thought of this." It's sellin
 
 If `open` fails (headless environment), tell the user: *"I wrote the preview to [path] — open it in your browser to see the fonts and colors rendered."*
 
-If the user says skip the preview, go directly to Phase 6.
+If the user says skip the preview, go directly to Phase 5b.
+
+---
+
+## Phase 5b: Pencil Design System File (if Pencil is available)
+
+If Pencil was detected as available during Phase 0, ask:
+
+**AskUserQuestion:** "I can also create a Pencil (.pen) design system file with visual swatches, typography specimens, and component previews. This file can be used by `/plan-design-review` and `/design-review` for design calibration. Want me to create one?"
+- A) Yes, create a .pen design system file
+- B) No, DESIGN.md is sufficient
+
+If the user says yes:
+
+1. Call `mcp__pencil__get_guidelines("design-system")` to understand .pen design patterns
+2. Call `mcp__pencil__get_style_guide_tags` then `mcp__pencil__get_style_guide(tags)` for style inspiration matching the proposed aesthetic
+3. Create/open a .pen file via `mcp__pencil__open_document("design-system.pen")`
+4. Build the design system using `mcp__pencil__batch_design`:
+   - **Color palette:** swatches for primary, secondary, neutrals, and semantic colors with hex labels
+   - **Typography:** specimens at each proposed size (display, h1-h3, body, caption, code) using the proposed fonts
+   - **Spacing scale:** visualization of the spacing tokens (2xs through 3xl)
+   - **Components:** button variants (primary, secondary, ghost, disabled), form inputs (default, focus, error, disabled), cards, alerts
+5. Set design variables via `mcp__pencil__set_variables` with the color palette and typography tokens from the proposed system
+6. Capture via `mcp__pencil__get_screenshot` and show to the user for review
+7. If the user wants changes, iterate using `mcp__pencil__batch_design` updates
+
+If no, or Pencil is not available: skip silently and continue to Phase 6.
 
 ---
 
@@ -460,6 +523,11 @@ Write `DESIGN.md` to the repo root with this structure:
 - **Easing:** enter(ease-out) exit(ease-in) move(ease-in-out)
 - **Duration:** micro(50-100ms) short(150-250ms) medium(250-400ms) long(400-700ms)
 
+## Design Artifacts
+- **DESIGN.md:** This file (design system source of truth)
+- **Pencil file:** design-system.pen (if created — visual design system for calibration)
+- **Preview page:** [path to HTML preview, if generated]
+
 ## Decisions Log
 | Date | Decision | Rationale |
 |------|----------|-----------|
@@ -472,8 +540,10 @@ Write `DESIGN.md` to the repo root with this structure:
 ## Design System
 Always read DESIGN.md before making any visual or UI decisions.
 All font choices, colors, spacing, and aesthetic direction are defined there.
+If a .pen file exists (e.g., design-system.pen), it contains the visual design
+system — use mcp__pencil__batch_get to read it (never Read/Grep on .pen files).
 Do not deviate without explicit user approval.
-In QA mode, flag any code that doesn't match DESIGN.md.
+In QA mode, flag any code that doesn't match DESIGN.md or the .pen design system.
 ```
 
 **AskUserQuestion Q-final — show summary and confirm:**

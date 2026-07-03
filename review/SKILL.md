@@ -246,6 +246,16 @@ Follow the output format specified in the checklist. Respect the suppressions �
 
 ## Step 4.5: Design Review (conditional)
 
+**Check for .pen design files:**
+
+```bash
+find . -name "*.pen" -not -path "*/node_modules/*" -not -path "*/.git/*" 2>/dev/null | head -5
+```
+
+If .pen files are found: these are Pencil design files containing the project's visual design system, wireframes, or mockups. If the `mcp__pencil__batch_get` tool is available, use it to read design context from these files — check colors, typography, spacing, and component patterns. Use `mcp__pencil__get_screenshot` to capture visual references. **NEVER use file-reading or content-search tools on .pen files — they use an encrypted format. Only use Pencil MCP tools.**
+
+If .pen files are found but Pencil tools are not available, note the .pen file paths as design references that could not be inspected.
+
 ## Design Review (conditional, diff-scoped)
 
 Check if the diff touches frontend files using `gstack-diff-scope`:

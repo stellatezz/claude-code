@@ -704,6 +704,8 @@ Structure findings as an **Inferred Design System**:
 - **Heading Scale:** h1-h6 sizes. Flag skipped levels, non-systematic size jumps.
 - **Spacing Patterns:** sample padding/margin values. Flag non-scale values.
 
+If .pen files exist in the project and Pencil tools are available, also read the design system from the .pen file using \`mcp__pencil__batch_get\` and \`mcp__pencil__get_variables\`. Compare the extracted browser design system against the .pen file definitions. Flag discrepancies as findings (e.g., "DESIGN.pen specifies Inter for body text, but the site renders Roboto").
+
 After extraction, offer: *"Want me to save this as your DESIGN.md? I can lock in these observations as your project's design system baseline."*
 
 ---
@@ -1308,10 +1310,23 @@ Show the screenshot to the user. Ask: "Does this feel right? Want to iterate on 
 If they want changes, regenerate the HTML with their feedback and re-render.
 If they approve or say "good enough," proceed.
 
-**Step 5: Include in design doc**
+**Step 5: Pencil alternative (if available)**
 
-Reference the wireframe screenshot in the design doc's "Recommended Approach" section.
-The screenshot file at \`/tmp/gstack-sketch.png\` can be referenced by downstream skills
+If Pencil tools are available (\`mcp__pencil__get_editor_state\` responds), offer the user
+a choice: "Want me to sketch this in Pencil (.pen) or as an HTML wireframe?"
+
+If the user chooses Pencil:
+1. Call \`mcp__pencil__get_guidelines("web-app")\` (or the appropriate topic) for layout rules
+2. Create the wireframe via \`mcp__pencil__open_document\` and \`mcp__pencil__batch_design\`
+3. Capture via \`mcp__pencil__get_screenshot\` and show to the user
+4. The .pen wireframe is more useful downstream — \`/plan-design-review\` and \`/design-review\` can read it
+
+If Pencil is not available or the user prefers HTML, use the HTML wireframe from Step 2.
+
+**Step 6: Include in design doc**
+
+Reference the wireframe (screenshot or .pen file path) in the design doc's "Recommended Approach" section.
+The screenshot file at \`/tmp/gstack-sketch.png\` or .pen file can be referenced by downstream skills
 (\`/plan-design-review\`, \`/design-review\`) to see what was originally envisioned.`;
 }
 
@@ -1448,6 +1463,53 @@ CROSS-MODEL ANALYSIS:
 ---`;
 }
 
+// ─── Pencil (.pen) Integration ──────────────────────────────
+
+function generatePencilSetup(_ctx: TemplateContext): string {
+  return `## Pencil Design Tool (optional — enables .pen file design creation)
+
+**Check for existing .pen design files:**
+
+\`\`\`bash
+find . -name "*.pen" -not -path "*/node_modules/*" -not -path "*/.git/*" 2>/dev/null | head -10
+\`\`\`
+
+If .pen files are found, note their paths — these are design artifacts that may contain the project's design system, wireframes, or screen mockups.
+
+**Check Pencil tool availability:**
+
+Try calling \`mcp__pencil__get_editor_state\`. If the tool exists and responds, Pencil is available — you can read and create .pen files using the Pencil MCP tools. If the tool call fails (tool not found), Pencil is not available in this session. Skip all .pen file creation steps silently.
+
+**CRITICAL: .pen files are encrypted. NEVER use file-reading or content-search tools on .pen files.** Always use \`mcp__pencil__batch_get\` to read .pen file contents.
+
+**When Pencil IS available, you have access to:**
+- \`mcp__pencil__get_guidelines(topic)\` — design rules for design-system, web-app, mobile-app, landing-page, etc.
+- \`mcp__pencil__get_style_guide_tags\` + \`mcp__pencil__get_style_guide(tags)\` — style inspiration
+- \`mcp__pencil__open_document(path)\` — open or create a .pen file
+- \`mcp__pencil__batch_get(patterns)\` — read nodes from .pen files
+- \`mcp__pencil__batch_design(operations)\` — create/edit design nodes (insert, update, replace, delete, image)
+- \`mcp__pencil__get_variables\` / \`mcp__pencil__set_variables\` — design tokens and themes
+- \`mcp__pencil__get_screenshot\` — capture visual output for review
+- \`mcp__pencil__export_nodes\` — export designs as PNG/JPEG/WEBP/PDF
+- \`mcp__pencil__snapshot_layout\` — inspect computed layout structure
+
+**Graceful degradation:**
+- Pencil available → richest output (.pen design files + DESIGN.md + HTML preview)
+- Pencil unavailable → standard output (DESIGN.md + HTML preview) — still complete`;
+}
+
+function generatePencilDesignContext(_ctx: TemplateContext): string {
+  return `**Check for .pen design files:**
+
+\`\`\`bash
+find . -name "*.pen" -not -path "*/node_modules/*" -not -path "*/.git/*" 2>/dev/null | head -5
+\`\`\`
+
+If .pen files are found: these are Pencil design files containing the project's visual design system, wireframes, or mockups. If the \`mcp__pencil__batch_get\` tool is available, use it to read design context from these files — check colors, typography, spacing, and component patterns. Use \`mcp__pencil__get_screenshot\` to capture visual references. **NEVER use file-reading or content-search tools on .pen files — they use an encrypted format. Only use Pencil MCP tools.**
+
+If .pen files are found but Pencil tools are not available, note the .pen file paths as design references that could not be inspected.`;
+}
+
 const RESOLVERS: Record<string, (ctx: TemplateContext) => string> = {
   COMMAND_REFERENCE: generateCommandReference,
   SNAPSHOT_FLAGS: generateSnapshotFlags,
@@ -1463,6 +1525,8 @@ const RESOLVERS: Record<string, (ctx: TemplateContext) => string> = {
   DESIGN_SKETCH: generateDesignSketch,
   BENEFITS_FROM: generateBenefitsFrom,
   CODEX_REVIEW_STEP: generateCodexReviewStep,
+  PENCIL_SETUP: generatePencilSetup,
+  PENCIL_DESIGN_CONTEXT: generatePencilDesignContext,
 };
 
 // ─── Codex Helpers ───────────────────────────────────────────

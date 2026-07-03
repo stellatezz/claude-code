@@ -190,7 +190,8 @@ Before falling back to git diff heuristics, check for richer test plan sources:
    ls -t ~/.gstack/projects/$SLUG/*-test-plan-*.md 2>/dev/null | head -1
    ```
 2. **Conversation context:** Check if a prior `/plan-eng-review` or `/plan-ceo-review` produced test plan output in this conversation
-3. **Use whichever source is richer.** Fall back to git diff analysis only if neither is available.
+3. **Design references:** Check for .pen files in the project. If found and Pencil tools are available, read the design specifications using `mcp__pencil__batch_get` and `mcp__pencil__get_screenshot` to understand intended layouts, colors, and component designs. Compare the live site against these design specifications during visual testing. **Never use file-reading or content-search tools on .pen files — they are encrypted.**
+4. **Use whichever source is richer.** Fall back to git diff analysis only if neither is available.
 
 ---
 
