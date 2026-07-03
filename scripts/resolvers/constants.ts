@@ -70,8 +70,7 @@ On any error: continue — ${feature} is informational, not a gate.`;
  *   2. sources `gstack-codex-probe`,
  *   3. runs `command -v codex` (literal — keeps the e2e substring assertion),
  *      then `_gstack_codex_auth_probe`, then `_gstack_codex_version_check`,
- *   4. logs the relevant `_gstack_codex_log_event` for each non-ready outcome,
- *   5. sets ONE canonical mode var and echoes `CODEX_MODE: <mode>` so the agent
+ *   4. sets ONE canonical mode var and echoes `CODEX_MODE: <mode>` so the agent
  *      gates later blocks on the echoed value.
  *
  * Mode values: `disabled` (config off) | `not_installed` | `not_authed` | `ready`.
@@ -93,15 +92,14 @@ export function codexPreflight(opts: { modeVar?: string; disabledBehavior: 'skip
     : 'Skip this section entirely; do NOT fall back to a Claude subagent — disabled means no extra review step. Print: "Codex review skipped (codex_reviews disabled). Re-enable: `gstack-config set codex_reviews enabled`."';
   return `\`\`\`bash
 # Codex preflight: one block (functions sourced here don't persist to later blocks).
-_TEL=$(~/.claude/skills/gstack/bin/gstack-config get telemetry 2>/dev/null || echo off)
 _CODEX_CFG=$(~/.claude/skills/gstack/bin/gstack-config get codex_reviews 2>/dev/null || echo enabled)
 source ~/.claude/skills/gstack/bin/gstack-codex-probe 2>/dev/null || true
 if [ "$_CODEX_CFG" = "disabled" ]; then
   ${m}="disabled"
 elif ! command -v codex >/dev/null 2>&1; then
-  ${m}="not_installed"; _gstack_codex_log_event "codex_cli_missing" 2>/dev/null || true
+  ${m}="not_installed"
 elif ! _gstack_codex_auth_probe >/dev/null 2>&1; then
-  ${m}="not_authed"; _gstack_codex_log_event "codex_auth_failed" 2>/dev/null || true
+  ${m}="not_authed"
 else
   ${m}="ready"; _gstack_codex_version_check 2>/dev/null || true
 fi

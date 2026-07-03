@@ -21,9 +21,9 @@ import { afterEach, beforeAll } from 'bun:test';
 // pollution class where one test sets `process.env.PATH = '/test/bin:/usr/bin'`
 // to exercise a scrubbed-env fixture and either forgets to restore or uses
 // the broken `process.env = origEnv` reassignment, then a downstream test
-// (security.test.ts > resolveBashBinary, pair-agent-tunnel-eval, or
-// server-no-import-side-effects) sees the wrong PATH and either has
-// `Bun.which('bash')` return null or `Bun.spawn(['bun', ...])` ENOENT.
+// (browser-skill-commands.test.ts > buildSpawnEnv, or pair-agent-tunnel-eval)
+// sees the wrong PATH and either has `Bun.which('bash')` return null or
+// `Bun.spawn(['bun', ...])` ENOENT.
 //
 // Deliberately narrow: snapshotting + restoring all of process.env breaks
 // tests that legitimately set per-file env at module top-level (e.g.,
