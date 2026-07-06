@@ -1,0 +1,74 @@
+---
+name: tdd
+preamble-tier: 2
+version: 1.0.0
+description: |
+  Red-green-refactor test-driven development loop. Write the failing test first,
+  watch it fail, write minimal code to pass, refactor. Use when implementing any
+  feature or bugfix before writing implementation code. (gstack)
+allowed-tools:
+  - Bash
+  - Read
+  - Write
+  - Edit
+  - Grep
+  - Glob
+triggers:
+  - tdd
+  - test first
+  - write tests first
+  - red green refactor
+---
+
+{{PREAMBLE}}
+
+# /tdd — Red-Green-Refactor Loop
+
+## The Iron Law
+
+NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST.
+
+Wrote code before the test? Delete it and start over. Don't keep it as
+"reference", don't adapt it while writing tests. Implement fresh from tests.
+
+## When to use
+
+Always: new features, bug fixes, refactoring, behavior changes.
+Exceptions (ask the user first): throwaway prototypes, generated code, config files.
+
+## The loop
+
+1. **RED — write one failing test.** One behavior, clear name, real code
+   (mocks only if unavoidable). It should demonstrate the API you wish existed.
+2. **Verify RED — watch it fail.** Run the test. Confirm it FAILS (not errors)
+   for the expected reason: feature missing, not a typo. Test passes already?
+   You're testing existing behavior — fix the test.
+3. **GREEN — minimal code.** Simplest implementation that passes. No extra
+   options, no speculative parameters, no "while I'm here" improvements. YAGNI.
+4. **Verify GREEN — watch it pass.** Run the test. Confirm it passes, all other
+   tests still pass, output is pristine (no warnings). Fails? Fix code, not test.
+5. **REFACTOR — clean up.** Remove duplication, improve names, extract helpers.
+   Stay green. No new behavior.
+6. **Commit.** Then repeat for the next behavior.
+
+## Rationalization table
+
+| Excuse | Reality |
+|--------|---------|
+| "Too simple to test" | Simple code breaks. The test takes 30 seconds. |
+| "I'll test after" | Tests that pass immediately prove nothing. |
+| "Already manually tested" | Ad-hoc, no record, can't re-run. |
+| "Deleting X hours is wasteful" | Sunk cost. Unverified code is debt. |
+| "Test is hard to write" | Design is hard to use. Simplify the interface. |
+
+## Bug fixes
+
+A bug fix is a feature: write the failing test that reproduces the bug first
+(it documents the bug and prevents regression), then fix. Never fix a bug
+without a test. For root-cause work, run /investigate first.
+
+## Done checklist
+
+- Every new function has a test that you watched fail, then pass
+- All tests green, output pristine
+- Edge cases and error paths covered
