@@ -13,6 +13,7 @@ Detailed guides for every gstack skill — philosophy, workflow, and examples.
 | [`/review`](#review) | **Staff Engineer** | Find the bugs that pass CI but blow up in production. Auto-fixes the obvious ones. Flags completeness gaps. |
 | [`/investigate`](#investigate) | **Debugger** | Systematic root-cause debugging. Iron Law: no fixes without investigation. Traces data flow, tests hypotheses, stops after 3 failed fixes. |
 | [`/tdd`](#tdd) | **TDD Coach** | Red-green-refactor loop. Iron Law: no production code without a failing test first. Write the test, watch it fail, minimal code to pass, refactor. |
+| [`/verify-done`](#verify-done) | **Verification Gate** | Evidence before claims. Run the verification command and read the output before claiming anything is complete, fixed, or passing. |
 | [`/design-review`](#design-review) | **Designer Who Codes** | Live-site visual audit + fix loop. 80-item audit, then fixes what it finds. Atomic commits, before/after screenshots. |
 | [`/design-shotgun`](#design-shotgun) | **Design Explorer** | Generate multiple AI design variants, open a comparison board in your browser, and iterate until you approve a direction. Taste memory biases toward your preferences. |
 | [`/design-html`](#design-html) | **Design Engineer** | Generates production-quality Pretext-native HTML. Works with approved mockups, CEO plans, design reviews, or from scratch. Text reflows on resize, heights adjust to content. Smart API routing per design type. Framework detection for React/Svelte/Vue. |
@@ -601,6 +602,40 @@ Instead of guessing and patching, it traces data flow, matches against known bug
 The red-green-refactor loop, enforced. Iron Law: **no production code without a failing test first.**
 
 Each cycle is one behavior: write a failing test, watch it fail for the right reason, write the minimal code to pass, watch it pass, refactor while staying green, commit. It refuses the usual rationalizations ("too simple to test", "I'll test after") and treats bug fixes as features — the failing test that reproduces the bug comes before the fix. For root-cause work, it hands off to `/investigate` first.
+
+---
+
+## `/verify-done`
+
+This is my **verification gate**.
+
+The Iron Law: **no completion claims without fresh verification evidence.** Not "should work", not "probably passes", not "looks correct". Run the command, read the output, state the fact.
+
+When you finish a task — a bug fix, a test, a feature, a refactor — you're about to commit. You're about to say "done." That moment is where `/verify-done` lives. It's where you stop and prove it.
+
+### The gate
+
+Before any claim (tests pass, bug fixed, feature works):
+
+1. **Identify** — what command proves this?
+2. **Run** — execute it fresh, right now, in this turn.
+3. **Read** — the full output, exit code, failure count.
+4. **Verify** — does the output match the claim? If yes, state it with evidence. If no, state the actual status.
+
+### What each claim requires
+
+| Claim | Requires | Not sufficient |
+|-------|----------|----------------|
+| Tests pass | test run output: 0 failures | previous run, "should pass" |
+| Build succeeds | build command: exit 0 | linter passing |
+| Bug fixed | original symptom re-tested: passes | code changed, assumed fixed |
+| Regression test works | red-green verified (revert → fails → restore → passes) | test passed once |
+| Agent completed | diff inspected, changes verified | agent says "success" |
+| Requirements met | line-by-line checklist against spec | tests passing |
+
+### When to invoke
+
+Before committing. Before creating a PR. After any agent reports success. When you feel tired and want the work over — that's when you need it most.
 
 ---
 

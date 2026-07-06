@@ -64,6 +64,11 @@ export const SKILL_COVERAGE: Record<string, SkillCoverage> = {
     periodic: [],
     rationale: 'Prose-only discipline skill (red-green-refactor loop); structural floor coverage is the eval-first minimum.',
   },
+  'verify-done': {
+    gate: ['test/skill-coverage-floor.test.ts'],
+    periodic: [],
+    rationale: 'Prose-only verification skill (evidence before claims); structural floor coverage is the eval-first minimum.',
+  },
   browse: {
     gate: ['test/skill-coverage-floor.test.ts'],
     periodic: [],
