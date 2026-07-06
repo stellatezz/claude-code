@@ -1,0 +1,68 @@
+---
+name: worktree
+preamble-tier: 2
+version: 1.0.0
+description: |
+  Set up an isolated git worktree for feature work so the current branch stays
+  clean. Detects existing isolation, prefers native harness worktree tools, falls
+  back to git worktree. Use before executing implementation plans or risky
+  refactors. (gstack)
+allowed-tools:
+  - Bash
+  - Read
+  - Grep
+  - Glob
+triggers:
+  - worktree
+  - isolated workspace
+  - work in isolation
+---
+
+{{PREAMBLE}}
+
+# /worktree — Isolated Workspaces
+
+## Core principle
+
+Detect existing isolation first. Then use native tools. Then fall back to git.
+Never fight the harness.
+
+## Step 0 — detect existing isolation
+
+```bash
+GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
+GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
+git rev-parse --show-superproject-working-tree 2>/dev/null  # non-empty = submodule
+```
+
+If GIT_DIR != GIT_COMMON and not a submodule: already in a linked worktree —
+report it and skip creation. Otherwise ask the user for consent before
+creating one (honor any preference they've already stated).
+
+## Step 1 — create the workspace
+
+1. **Native tool first:** if the harness has a worktree tool (e.g. EnterWorktree),
+   use it and stop. Manual git worktrees behind the harness's back create
+   phantom state.
+2. **Git fallback:** directory priority is user preference > existing
+   `.worktrees/` > existing `worktrees/` > default `.worktrees/`. Before
+   creating: `git check-ignore -q .worktrees` — if not ignored, add to
+   .gitignore and commit. Then:
+
+```bash
+git worktree add ".worktrees/$BRANCH" -b "$BRANCH"
+```
+
+   Permission error (sandbox): tell the user and work in place instead.
+
+## Step 2 — setup and clean baseline
+
+Run the project's install (bun install / npm install / pip install -r ... /
+cargo build — whatever the repo uses), then the test suite. Tests fail on a
+fresh worktree? Report and ask before proceeding — otherwise you can't tell
+new bugs from pre-existing ones. Report: path, branch, test count, ready.
+
+## Red flags
+
+Creating a worktree inside a worktree; using git fallback when a native tool
+exists; skipping the check-ignore verification; proceeding on a failing baseline.

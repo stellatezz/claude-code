@@ -14,6 +14,7 @@ Detailed guides for every gstack skill — philosophy, workflow, and examples.
 | [`/investigate`](#investigate) | **Debugger** | Systematic root-cause debugging. Iron Law: no fixes without investigation. Traces data flow, tests hypotheses, stops after 3 failed fixes. |
 | [`/tdd`](#tdd) | **TDD Coach** | Red-green-refactor loop. Iron Law: no production code without a failing test first. Write the test, watch it fail, minimal code to pass, refactor. |
 | [`/verify-done`](#verify-done) | **Verification Gate** | Evidence before claims. Run the verification command and read the output before claiming anything is complete, fixed, or passing. |
+| [`/worktree`](#worktree) | **Workspace Isolation** | Set up an isolated git worktree for feature work. Detects existing isolation, prefers native harness tools, falls back to git. Use before executing implementation plans. |
 | [`/design-review`](#design-review) | **Designer Who Codes** | Live-site visual audit + fix loop. 80-item audit, then fixes what it finds. Atomic commits, before/after screenshots. |
 | [`/design-shotgun`](#design-shotgun) | **Design Explorer** | Generate multiple AI design variants, open a comparison board in your browser, and iterate until you approve a direction. Taste memory biases toward your preferences. |
 | [`/design-html`](#design-html) | **Design Engineer** | Generates production-quality Pretext-native HTML. Works with approved mockups, CEO plans, design reviews, or from scratch. Text reflows on resize, heights adjust to content. Smart API routing per design type. Framework detection for React/Svelte/Vue. |
@@ -636,6 +637,33 @@ Before any claim (tests pass, bug fixed, feature works):
 ### When to invoke
 
 Before committing. Before creating a PR. After any agent reports success. When you feel tired and want the work over — that's when you need it most.
+
+---
+
+## `/worktree`
+
+This is my **workspace isolation tool**.
+
+When you're about to execute a complex plan or make risky refactors, you want your main branch clean. `/worktree` sets up an isolated git worktree so you can work on your feature without polluting the checked-out branch.
+
+It follows three principles:
+
+1. **Detect existing isolation first** — if you're already in a worktree, it reports that and skips creation
+2. **Use native tools first** — if the harness has a worktree tool, use it (prevents phantom state)
+3. **Fall back to git** — only use `git worktree` if no native option exists
+
+### The flow
+
+1. **Step 0: Detect** — check if you're already in an isolated workspace. If yes, report it and stop.
+2. **Step 1: Create** — ask for consent, then either use the harness tool or run `git worktree add`. Ignore .gitignore rules for `.worktrees/` directory and commit that change.
+3. **Step 2: Setup** — run the project's install (bun/npm/pip/cargo), then the test suite. If tests fail on a fresh worktree, report and ask before proceeding — you need a clean baseline to detect new bugs.
+
+### Red flags
+
+- Creating a worktree inside a worktree
+- Using git fallback when a native tool exists
+- Skipping .gitignore verification
+- Proceeding when the baseline test suite fails
 
 ---
 

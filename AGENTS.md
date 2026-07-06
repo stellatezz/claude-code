@@ -32,6 +32,7 @@ Invoke them by name (e.g., `/office-hours`).
 | `/investigate` | Systematic root-cause debugging. No fixes without investigation. |
 | `/tdd` | Red-green-refactor loop. No production code without a failing test first. |
 | `/verify-done` | Evidence before claims. Verify every completion before committing. |
+| `/worktree` | Set up an isolated git worktree before feature work. Detects existing isolation, prefers native harness tools, falls back to git. |
 | `/design-review` | Live-site visual audit + fix loop with atomic commits. |
 | `/design-shotgun` | Generate multiple AI design variants, comparison board, iterate. |
 | `/design-html` | Generate production-quality Pretext-native HTML/CSS. |

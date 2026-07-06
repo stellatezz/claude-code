@@ -277,6 +277,11 @@
       "lead": "Evidence before claims.",
       "routing": "Run the verification command and read the output before\nclaiming anything is complete, fixed, or passing. Use before saying done, before\ncommitting, before creating PRs, and after any agent reports success.",
       "voice_line": null
+    },
+    "worktree": {
+      "lead": "Set up an isolated git worktree for feature work so the current branch stays clean.",
+      "routing": "Detects existing isolation, prefers native harness worktree tools, falls\nback to git worktree. Use before executing implementation plans or risky\nrefactors.",
+      "voice_line": null
     }
   }
 }
