@@ -923,23 +923,37 @@ Before writing ANY fix, verify your hypothesis.
 
 Once root cause is confirmed:
 
-1. **Fix the root cause, not the symptom.** The smallest change that eliminates the actual problem.
+1. **Reproduce the bug as a failing test first.** Before writing the fix, write the test that demonstrates the bug — use /tdd for the full red-green-refactor loop. Run it and confirm it fails for the right reason (the bug), not a typo in the test. Never fix a bug without this: it's the only proof the bug is real, and later, that the fix works.
 
-2. **Minimal diff:** Fewest files touched, fewest lines changed. Resist the urge to refactor adjacent code.
+2. **Fix the root cause, not the symptom.** The smallest change that eliminates the actual problem.
 
-3. **Write a regression test** that:
-   - **Fails** without the fix (proves the test is meaningful)
-   - **Passes** with the fix (proves the fix works)
+3. **Minimal diff:** Fewest files touched, fewest lines changed. Resist the urge to refactor adjacent code.
 
-4. **Run the full test suite.** Paste the output. No regressions allowed.
+4. **Watch the test from step 1 go green.** That's what proves the fix works — not "this should fix it."
 
-5. **If the fix touches >5 files:** Use AskUserQuestion to flag the blast radius:
+5. **Run the full test suite.** Paste the output. No regressions allowed.
+
+6. **If the fix touches >5 files:** Use AskUserQuestion to flag the blast radius:
    ```
    This fix touches N files. That's a large blast radius for a bug fix.
    A) Proceed — the root cause genuinely spans these files
    B) Split — fix the critical path now, defer the rest
    C) Rethink — maybe there's a more targeted approach
    ```
+
+### The 3-strikes architecture rule
+
+If the test from step 1 still fails after the fix, or the full suite in step 5 turns up a new failure elsewhere, that's a failed fix attempt — return to step 2 with a new approach.
+
+Count these across attempts. If 3 fix attempts fail — especially when each one reveals a new problem somewhere else — **STOP.** That pattern isn't a failed hypothesis (Phase 3 already ruled that out); it's a wrong architecture. Do not attempt fix #4. Use AskUserQuestion:
+```
+3 fix attempts failed, each surfacing a new problem elsewhere. This looks
+like an architecture issue, not a bug in one place.
+
+A) Discuss the design — I have a concern: [describe the pattern]
+B) Escalate for human review — this needs an architecture decision
+C) Ship the least-bad fix as DONE_WITH_CONCERNS and file the redesign separately
+```
 
 ---
 
