@@ -1,7 +1,7 @@
 ---
 name: gstack
 preamble-tier: 1
-version: 1.2.0
+version: 1.3.0
 description: Router for the gstack skill suite. (gstack)
 allowed-tools:
   - Bash
@@ -494,6 +494,9 @@ quality gates that produce better results than answering inline.
 - User asks about developer experience of a plan, API/CLI/SDK design → invoke `/plan-devex-review`
 - User wants all reviews done automatically, "review everything" → invoke `/autoplan`
 - User reports a bug, error, broken behavior, "why is this broken", "this doesn't work", "wtf", "something's wrong" → invoke `/investigate`
+- User implements a feature or bugfix and a test suite exists, "test first", "TDD" → invoke `/tdd`
+- About to claim something is done, fixed, or passing — or user asks "is it done", "prove it works" → invoke `/verify-done`
+- User starts feature work that should stay off the current branch, "isolated workspace" → invoke `/worktree`
 - User asks to test the site, find bugs, QA, "does this work", "check the deploy" → invoke `/qa`
 - User asks to just report bugs without fixing → invoke `/qa-only`
 - User asks to review code, check the diff, pre-landing review, "look at my changes" → invoke `/review`
@@ -509,7 +512,6 @@ quality gates that produce better results than answering inline.
 - User asks for a second opinion, codex review → invoke `/codex`
 - User asks for safety mode, careful mode → invoke `/careful` or `/guard`
 - User asks to restrict edits to a directory → invoke `/freeze` or `/unfreeze`
-- User asks to upgrade gstack → invoke `/gstack-upgrade`
 - User asks to save progress, checkpoint, "save my work" → invoke `/context-save`
 - User asks to resume, restore, "where was I" → invoke `/context-restore`
 - User asks about security, OWASP, vulnerabilities, "is this secure" → invoke `/cso`
@@ -529,3 +531,35 @@ directly as usual.
 
 If the user opts out of suggestions, run `gstack-config set proactive false`.
 If they opt back in, run `gstack-config set proactive true`.
+
+## Quality gates — always on, any task size
+
+1. **Verify before "done".** Never claim complete/fixed/passing without running
+   the code and reading the output in this conversation. Invoke /verify-done
+   before completion claims, commits, and PRs. Evidence before assertions.
+2. **Root cause before fix.** Bugs, test failures, and unexpected behavior route
+   through /investigate before any fix is written. Symptom patches are failure.
+3. **Design before creative work.** New features and components need a stated
+   design and the user's OK before code. Scale it: for a small feature this is
+   2-3 sentences and "look right?" — for big scope, /office-hours + /autoplan.
+4. **Honest review handling.** Verify review feedback against the code before
+   implementing it. Push back with evidence when the reviewer is wrong. Never
+   perform agreement.
+
+## Task-size ladder — ceremony scales, gates don't
+
+- **Trivial** (typo, one-liner, config value): just do it + gate 1.
+- **Small** (bugfix, tweak): gates 1-2; write the fix test-first via /tdd when
+  a test suite exists.
+- **Feature**: gate 3 mini-design → /tdd → /verify-done → offer /review.
+- **Big / new product**: /office-hours → /autoplan → build (consider /worktree)
+  → /qa (web) or /ios-qa (iOS) → /review → /ship.
+
+When unsure which rung applies, ask — one line, not a ceremony.
+
+## External agent teams
+
+The user has separate agent-team skills outside gstack: /idea-dreaming and
+/idea-factory (product ideation) and /build-ios (iOS build/test/polish team).
+When one of these is active, do not suggest overlapping gstack skills
+(/office-hours, /qa, /ios-qa) until it completes.
