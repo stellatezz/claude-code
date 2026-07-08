@@ -16,3 +16,18 @@ test/gbrain-repo-policy.test.ts :: corrupt-file handling > unparseable JSON is q
 # printed and the process exits 0 — the last browse test file's shutdown appears
 # to terminate the process before bun reports. Isolated run of the two files
 # above reports: 36 pass, 2 fail (38 tests across 2 files).
+
+# skill:check baseline (recorded 2026-07-09, verified on clean upstream/main
+# worktree @ 11de390): `bun run skill:check` exits 1 on upstream too, with:
+#   ❌ claude/SKILL.md — generated file missing! Run: bun run gen:skill-docs
+# Cause: hosts/claude.ts sets skipSkills: ['claude'] (outside-voice skill is
+# for non-Claude hosts) but scripts/skill-check.ts doesn't consult skipSkills.
+# Pre-existing upstream bug. Only NEW skill:check errors beyond this one count
+# as regressions.
+
+# Also pre-existing (verified: bin/gstack-config AND the test file are
+# byte-identical to upstream/main): bun test reports "1 error" (unhandled,
+# module-level throw, counted separately from fails):
+#   test/gbrain-refresh-install-render.test.ts — "Could not locate gbrain-refresh ok) branch"
+# Cause: upstream #1964 changed the case label from `ok)` to `ok|timeout)`;
+# the static test still greps for literal 'ok)'. Not a regression from our layer.
